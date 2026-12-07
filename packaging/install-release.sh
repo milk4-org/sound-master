@@ -37,8 +37,12 @@ install -Dm755 "${STAGE}/bin/sound-master-ctl" "${BIN_DIR}/sound-master-ctl"
 echo "==> Installing icons and desktop launcher..."
 install -Dm644 "${STAGE}/packaging/icons/sound-master.svg" "${ICON_DIR}/sound-master.svg"
 install -Dm644 "${STAGE}/packaging/icons/sound-master-muted.svg" "${ICON_DIR}/sound-master-muted.svg"
-sed "s|^Exec=sound-master-ui|Exec=${BIN_DIR}/sound-master-ui|" \
+sed -e "s|^Exec=sound-master-ui|Exec=${BIN_DIR}/sound-master-ui|" \
+    -e "s|^Icon=sound-master|Icon=${ICON_DIR}/sound-master.svg|" \
     "${STAGE}/packaging/sound-master.desktop" > "${APP_DIR}/sound-master.desktop"
+
+update-desktop-database "${APP_DIR}" 2>/dev/null || true
+gtk-update-icon-cache -f -t "${HOME}/.local/share/icons/hicolor" 2>/dev/null || true
 
 echo "==> Enabling systemd user service (auto-start on login)..."
 sed "s|^ExecStart=/usr/bin/sound-masterd|ExecStart=${BIN_DIR}/sound-masterd|" \

@@ -55,6 +55,10 @@ pub fn main() -> iced::Result {
     .window(iced::window::Settings {
         size: DEFAULT_WINDOW_SIZE,
         min_size: Some(MIN_WINDOW_SIZE),
+        platform_specific: iced::window::settings::PlatformSpecific {
+            application_id: "sound-master".to_string(),
+            ..Default::default()
+        },
         ..Default::default()
     })
     .font(INTER_FONT)

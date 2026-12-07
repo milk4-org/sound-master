@@ -9,4 +9,4 @@ Icon=sound-master
 Terminal=false
 Categories=AudioVideo;Audio;Mixer;
 Keywords=audio;mixer;pipewire;equalizer;eq;sonar;microphone;noise;
-StartupWMClass=sound-master-ui
+StartupWMClass=sound-master
