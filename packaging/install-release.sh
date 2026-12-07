@@ -45,7 +45,8 @@ sed "s|^ExecStart=/usr/bin/sound-masterd|ExecStart=${BIN_DIR}/sound-masterd|" \
     "${STAGE}/packaging/sound-masterd.service" > "${SYSTEMD_DIR}/sound-masterd.service"
 
 systemctl --user daemon-reload
-systemctl --user enable --now sound-masterd.service
+systemctl --user enable sound-masterd.service
+systemctl --user restart sound-masterd.service
 
 echo ""
 echo "Sound Master ${TAG} installed!"

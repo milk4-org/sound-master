@@ -28,18 +28,18 @@
 
 ## Installation
 
-### Quick Install
-Installs the latest release, desktop launcher, and background service (`.deb`, `.tar.gz`, and AUR `PKGBUILD` are also available on [Releases](https://github.com/milk4-org/sound-master/releases)):
+### Quick Install (Prebuilt Binary)
+Downloads the latest release, installs the desktop launcher and background service, and cleans up temporary files automatically (`.deb`, `.tar.gz`, and AUR `PKGBUILD` are also on [Releases](https://github.com/milk4-org/sound-master/releases)):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/milk4-org/sound-master/main/packaging/install-release.sh | bash
 ```
 
 ### Build from Source
-Requires Rust, `libpipewire-0.3`, and `clang`:
+Requires Rust, `libpipewire-0.3`, and `clang` (pass `--clean` to remove `target/` build artifacts after install):
 ```bash
 git clone https://github.com/milk4-org/sound-master.git
 cd sound-master
-chmod +x packaging/install.sh && ./packaging/install.sh
+chmod +x packaging/install.sh && ./packaging/install.sh --clean
 ```
 
 ---
