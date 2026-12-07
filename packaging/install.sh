@@ -7,11 +7,6 @@ APP_DIR="${HOME}/.local/share/applications"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/scalable/apps"
 SYSTEMD_DIR="${HOME}/.config/systemd/user"
 
-CLEAN=false
-if [ "${1:-}" = "--clean" ]; then
-    CLEAN=true
-fi
-
 echo "==> Building Sound Master (release mode with SIMD optimizations)..."
 cargo build --release --workspace --manifest-path "${ROOT_DIR}/Cargo.toml"
 
@@ -39,11 +34,6 @@ sed "s|^ExecStart=/usr/bin/sound-masterd|ExecStart=${BIN_DIR}/sound-masterd|" \
 systemctl --user daemon-reload
 systemctl --user enable sound-masterd.service
 systemctl --user restart sound-masterd.service
-
-if [ "${CLEAN}" = true ]; then
-    echo "==> Cleaning Cargo build artifacts..."
-    cargo clean --manifest-path "${ROOT_DIR}/Cargo.toml"
-fi
 
 echo ""
 echo "Sound Master installed successfully!"

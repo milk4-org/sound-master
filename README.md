@@ -35,11 +35,11 @@ curl -fsSL https://raw.githubusercontent.com/milk4-org/sound-master/main/packagi
 ```
 
 ### Build from Source
-Requires Rust, `libpipewire-0.3`, and `clang` (pass `--clean` to remove `target/` build artifacts after install):
+Requires Rust, `libpipewire-0.3`, and `clang`:
 ```bash
 git clone https://github.com/milk4-org/sound-master.git
 cd sound-master
-chmod +x packaging/install.sh && ./packaging/install.sh --clean
+chmod +x packaging/install.sh && ./packaging/install.sh
 ```
 
 ---
