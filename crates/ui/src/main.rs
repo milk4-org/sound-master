@@ -46,6 +46,11 @@ pub fn main() -> iced::Result {
         )
         .init();
 
+    let application_id = std::env::var("FLATPAK_ID")
+        .ok()
+        .filter(|id| !id.is_empty())
+        .unwrap_or_else(|| "sound-master".to_string());
+
     iced::application(
         SoundMasterApp::boot,
         SoundMasterApp::update,
@@ -56,7 +61,7 @@ pub fn main() -> iced::Result {
         size: DEFAULT_WINDOW_SIZE,
         min_size: Some(MIN_WINDOW_SIZE),
         platform_specific: iced::window::settings::PlatformSpecific {
-            application_id: "sound-master".to_string(),
+            application_id,
             ..Default::default()
         },
         ..Default::default()

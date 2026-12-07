@@ -1,9 +1,15 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use sound_master_core::AppConfig;
 use tracing::{info, warn};
+
+/// Returns `true` when running inside a Flatpak sandbox.
+pub fn is_flatpak() -> bool {
+    std::env::var_os("FLATPAK_ID").is_some_and(|v| !v.is_empty())
+        || Path::new("/.flatpak-info").exists()
+}
 
 fn home_dir() -> Option<PathBuf> {
     std::env::var_os("HOME").map(PathBuf::from)
@@ -53,6 +59,9 @@ fn resolve_ui_binary() -> String {
 }
 
 pub fn is_daemon_autostart_enabled() -> bool {
+    if is_flatpak() {
+        return true;
+    }
     Command::new("systemctl")
         .args(["--user", "is-enabled", "sound-masterd.service"])
         .output()
@@ -61,6 +70,9 @@ pub fn is_daemon_autostart_enabled() -> bool {
 }
 
 pub fn set_daemon_autostart(enabled: bool) -> Result<(), String> {
+    if is_flatpak() {
+        return Ok(());
+    }
     let service_path =
         systemd_service_path().ok_or_else(|| "HOME directory not set".to_string())?;
 
@@ -110,6 +122,9 @@ pub fn set_daemon_autostart(enabled: bool) -> Result<(), String> {
 /// Default-enabled autostart: configures `sound-masterd.service` once on first launch
 /// unless the user has already configured or disabled it.
 pub fn ensure_default_daemon_autostart() -> bool {
+    if is_flatpak() {
+        return true;
+    }
     let marker = autostart_marker_path();
     if !marker.exists() {
         if let Some(parent) = marker.parent() {
@@ -126,10 +141,18 @@ pub fn ensure_default_daemon_autostart() -> bool {
 }
 
 pub fn is_tray_autostart_enabled() -> bool {
+    if is_flatpak() {
+        return false;
+    }
     autostart_desktop_path().is_some_and(|p| p.exists())
 }
 
 pub fn set_tray_autostart(enabled: bool) -> Result<(), String> {
+    if is_flatpak() {
+        return Err(
+            "Autostart in Flatpak is managed by your desktop environment settings.".to_string(),
+        );
+    }
     let desktop_path =
         autostart_desktop_path().ok_or_else(|| "HOME directory not set".to_string())?;
 

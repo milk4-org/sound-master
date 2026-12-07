@@ -29,9 +29,20 @@
 ## Installation
 
 ### Quick Install
-Installs the latest release (`.deb`, `.tar.gz`, and AUR `PKGBUILD` are also available on [Releases](https://github.com/milk4-org/sound-master/releases)):
+Installs the latest release (`.deb`, `.tar.gz`, `.flatpak`, and AUR `PKGBUILD` are also available on [Releases](https://github.com/milk4-org/sound-master/releases)):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/milk4-org/sound-master/main/packaging/install-release.sh | bash
+```
+
+### Flatpak
+Download `sound-master-x86_64.flatpak` from [Releases](https://github.com/milk4-org/sound-master/releases) and install:
+```bash
+flatpak install --user sound-master-x86_64.flatpak
+flatpak run io.github.milk4_org.sound_master
+```
+The Flatpak exports its app/tray icons (`io.github.milk4_org.sound_master`) and desktop launcher automatically, and starts the audio daemon inside the sandbox. To use the CLI:
+```bash
+flatpak run --command=sound-master-ctl io.github.milk4_org.sound_master status
 ```
 
 ### Build from Source

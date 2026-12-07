@@ -30,8 +30,19 @@ impl Tray for SoundMasterTray {
     }
 
     fn icon_name(&self) -> String {
+        // Flatpak only exports icons prefixed with `$FLATPAK_ID` to the host desktop.
+        if let Ok(flatpak_id) = std::env::var("FLATPAK_ID")
+            && !flatpak_id.is_empty()
+        {
+            return if self.mic_muted {
+                format!("{flatpak_id}-muted")
+            } else {
+                flatpak_id
+            };
+        }
+
         if self.mic_muted {
-            "microphone-sensitivity-muted".to_string()
+            "sound-master-muted".to_string()
         } else {
             "sound-master".to_string()
         }

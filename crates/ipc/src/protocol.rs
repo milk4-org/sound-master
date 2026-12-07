@@ -10,6 +10,16 @@ pub const PROTOCOL_VERSION: u32 = 1;
 
 pub fn default_socket_path() -> PathBuf {
     if let Ok(runtime_dir) = std::env::var("XDG_RUNTIME_DIR") {
+        // Inside Flatpak, `$XDG_RUNTIME_DIR/app/$FLATPAK_ID` is shared across
+        // sandbox instances (daemon, UI, and `flatpak run --command=sound-master-ctl`).
+        if let Ok(flatpak_id) = std::env::var("FLATPAK_ID")
+            && !flatpak_id.is_empty()
+        {
+            return PathBuf::from(runtime_dir)
+                .join("app")
+                .join(flatpak_id)
+                .join("sound-master.sock");
+        }
         PathBuf::from(runtime_dir).join("sound-master.sock")
     } else {
         PathBuf::from("/tmp/sound-master.sock")

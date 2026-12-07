@@ -6,9 +6,12 @@
 # Local packaging & release artifacts
 /*.deb
 /*.tar.gz
+/*.flatpak
 /deb-root
 /SHA256SUMS.txt
 /sound-master-v*-linux/
+/.flatpak-builder
+/packaging/flatpak/cargo-sources.json
 
 # Editor / environment files
 .vscode/

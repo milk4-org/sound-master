@@ -144,27 +144,50 @@ pub fn view_settings<'a>(
     .style(surface_card);
 
     // Card 2: Startup & Interface
+    let in_flatpak = crate::autostart::is_flatpak();
     let ui_card = container(
         column![
             text("Startup & Interface").size(15).color(TEXT_PRIMARY),
             rule::horizontal(1),
             setting_row(
                 "Run Audio Service at Login",
-                "Starts the background audio engine automatically so channels, EQ, and mic filtering are always ready.",
-                nordic_toggle(
-                    if app.daemon_autostart { "On" } else { "Off" },
-                    app.daemon_autostart,
-                    Message::ToggleDaemonAutostart,
-                ),
+                if in_flatpak {
+                    "Started automatically inside the Flatpak sandbox whenever Sound Master launches."
+                } else {
+                    "Starts the background audio engine automatically so channels, EQ, and mic filtering are always ready."
+                },
+                if in_flatpak {
+                    text("Managed by Flatpak")
+                        .size(12)
+                        .color(TEXT_MUTED)
+                        .into()
+                } else {
+                    nordic_toggle(
+                        if app.daemon_autostart { "On" } else { "Off" },
+                        app.daemon_autostart,
+                        Message::ToggleDaemonAutostart,
+                    )
+                },
             ),
             setting_row(
                 "Open Window & Tray Icon at Login",
-                "Automatically launches the Sound Master app and system tray icon when you sign in.",
-                nordic_toggle(
-                    if app.tray_autostart { "On" } else { "Off" },
-                    app.tray_autostart,
-                    Message::ToggleTrayAutostart,
-                ),
+                if in_flatpak {
+                    "Configure login autostart in your desktop environment's Startup Applications settings."
+                } else {
+                    "Automatically launches the Sound Master app and system tray icon when you sign in."
+                },
+                if in_flatpak {
+                    text("System Settings")
+                        .size(12)
+                        .color(TEXT_MUTED)
+                        .into()
+                } else {
+                    nordic_toggle(
+                        if app.tray_autostart { "On" } else { "Off" },
+                        app.tray_autostart,
+                        Message::ToggleTrayAutostart,
+                    )
+                },
             ),
             setting_row(
                 "EQ Spectrum Overlay",
