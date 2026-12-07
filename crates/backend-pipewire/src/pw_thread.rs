@@ -84,6 +84,7 @@ struct VirtualChannelBridge {
 
 struct BoundSourceNode {
     node_name: String,
+    is_virtual: bool,
     node: Node,
     _listener: NodeListener,
     last_mute: Option<bool>,
@@ -132,6 +133,21 @@ fn parse_mute_from_props_pod(pod: &Pod) -> Option<bool> {
     None
 }
 
+fn source_matches_bridge(
+    target_device: Option<&DeviceId>,
+    virtual_node_name: &str,
+    src_name: &str,
+    src_is_virtual: bool,
+) -> bool {
+    if src_name == virtual_node_name {
+        return true;
+    }
+    match target_device {
+        Some(d) => d.0 == src_name,
+        None => !src_is_virtual,
+    }
+}
+
 fn apply_mute_to_source_nodes(
     local: &mut LocalPwState,
     target_device: Option<&DeviceId>,
@@ -143,9 +159,9 @@ fn apply_mute_to_source_nodes(
         return;
     };
     for src in local.source_nodes.values_mut() {
-        let matches_physical = target_device.is_some_and(|d| d.0 == src.node_name);
-        let matches_virtual = src.node_name == virtual_node_name;
-        if (matches_physical || matches_virtual) && src.last_mute != Some(muted) {
+        if source_matches_bridge(target_device, virtual_node_name, &src.node_name, src.is_virtual)
+            && src.last_mute != Some(muted)
+        {
             src.last_mute = Some(muted);
             src.node.set_param(ParamType::Props, 0, pod);
         }
@@ -589,13 +605,15 @@ pub fn run_pipewire_loop(
             let media_class = props.get("media.class").unwrap_or_default();
             let node_name = props.get("node.name").unwrap_or_default();
 
-            // Bind Audio/Source nodes (both physical mics and our virtual Mic source)
-            // for distro- and desktop-agnostic 2-way OS mute synchronization.
-            if media_class == "Audio/Source"
+            // Bind Audio/Source and Audio/Source/Virtual nodes (both physical mics and our
+            // virtual Mic source) for distro- and desktop-agnostic 2-way OS mute synchronization.
+            if (media_class == "Audio/Source" || media_class == "Audio/Source/Virtual")
                 && let Ok(node) = registry_for_bind.bind::<Node, _>(global)
             {
                 let global_id = global.id;
                 let bound_name = node_name.to_string();
+                let is_virtual_src =
+                    media_class == "Audio/Source/Virtual" || bound_name.starts_with(VIRTUAL_NODE_PREFIX);
                 let local_param = Rc::clone(&local_add);
                 let events_param = events_add.clone();
 
@@ -628,12 +646,13 @@ pub fn run_pipewire_loop(
                                 if !bridge.is_input {
                                     continue;
                                 }
-                                let is_target = bridge
-                                    .target_device
-                                    .as_ref()
-                                    .is_some_and(|d| d.0 == bound_name);
-                                let is_virtual = bridge.node_name == bound_name;
-                                if (is_target || is_virtual) && bridge.muted != muted {
+                                if source_matches_bridge(
+                                    bridge.target_device.as_ref(),
+                                    &bridge.node_name,
+                                    &bound_name,
+                                    is_virtual_src,
+                                ) && bridge.muted != muted
+                                {
                                     bridge.muted = muted;
                                     if let Ok(mut strip) = bridge.dsp_strip.lock() {
                                         strip.set_mute(muted);
@@ -675,6 +694,7 @@ pub fn run_pipewire_loop(
                     global.id,
                     BoundSourceNode {
                         node_name: node_name.to_string(),
+                        is_virtual: is_virtual_src,
                         node,
                         _listener: listener,
                         last_mute: None,
@@ -763,11 +783,42 @@ pub fn run_pipewire_loop(
     let _cmd_receiver = cmd_rx.attach(mainloop.loop_(), move |cmd| match cmd {
         PwCommand::CreateChannel(channel) => {
             match spawn_channel_bridge(&core_cmd, &channel, &events_cmd) {
-                Ok(bridge) => {
-                    local_cmd
-                        .borrow_mut()
-                        .bridges
-                        .insert(channel.id.clone(), bridge);
+                Ok(mut bridge) => {
+                    let mut initial_sync: Option<bool> = None;
+                    {
+                        let mut local = local_cmd.borrow_mut();
+                        if bridge.is_input {
+                            let existing_os_mute = local
+                                .source_nodes
+                                .values()
+                                .find(|s| {
+                                    !s.is_virtual
+                                        && source_matches_bridge(
+                                            bridge.target_device.as_ref(),
+                                            &bridge.node_name,
+                                            &s.node_name,
+                                            s.is_virtual,
+                                        )
+                                })
+                                .and_then(|s| s.last_mute);
+                            if let Some(m) = existing_os_mute
+                                && bridge.muted != m
+                            {
+                                bridge.muted = m;
+                                if let Ok(mut strip) = bridge.dsp_strip.lock() {
+                                    strip.set_mute(m);
+                                }
+                                initial_sync = Some(m);
+                            }
+                        }
+                        local.bridges.insert(channel.id.clone(), bridge);
+                    }
+                    if let Some(muted) = initial_sync {
+                        let _ = events_cmd.send(BackendEvent::ChannelMuteChanged {
+                            channel_id: channel.id,
+                            muted,
+                        });
+                    }
                 }
                 Err(e) => {
                     error!("{e}");
