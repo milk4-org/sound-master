@@ -18,18 +18,18 @@
 
 ## Features
 
-* **Virtual Channels:** Route apps to `Game`, `Chat`, `Media`, `Aux`, `Mic`, or custom channels with live VU meters and drag-and-drop.
-* **10-Band Parametric EQ:** Draggable nodes, scroll-wheel Q-factor, live 24-band FFT spectrum, and `Auto Pre-Amp`.
-* **Presets & AutoEQ:** Curated playback and voice presets, plus AutoEQ / Equalizer APO `.txt` and JSON import/export.
-* **AI Noise Cancellation:** Real-time DeepFilterNet3 denoiser, Noise Gate, Compressor, and live Mic Monitor (Sidetone).
-* **Profiles & Workflow:** Instant profile switching, automatic per-app profile rules, global Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), and system tray integration.
+* **Virtual Channels:** Route apps to Game, Chat, Media, Aux, Mic, or custom channels with live VU meters.
+* **10-Band Parametric EQ:** Interactive curve editor, live FFT spectrum, and Auto Pre-Amp.
+* **Presets & AutoEQ:** Built-in playback and voice presets with AutoEQ / Equalizer APO import & export.
+* **AI Noise Cancellation:** Real-time DeepFilterNet3 denoiser, Noise Gate, Compressor, and Mic Monitor (Sidetone).
+* **Profiles & Workflow:** Per-app automatic profile switching, global Undo/Redo, and system tray integration.
 
 ---
 
 ## Installation
 
-### Quick Install (Prebuilt Binary)
-Downloads the latest release, installs the desktop launcher and background service, and cleans up temporary files automatically (`.deb`, `.tar.gz`, and AUR `PKGBUILD` are also on [Releases](https://github.com/milk4-org/sound-master/releases)):
+### Quick Install
+Installs the latest release (`.deb`, `.tar.gz`, and AUR `PKGBUILD` are also available on [Releases](https://github.com/milk4-org/sound-master/releases)):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/milk4-org/sound-master/main/packaging/install-release.sh | bash
 ```
