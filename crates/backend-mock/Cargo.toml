@@ -1,0 +1,11 @@
+[package]
+name = "sound-master-backend-mock"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+sound-master-core.workspace = true
+tokio.workspace = true
+tracing.workspace = true

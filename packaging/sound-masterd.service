@@ -1,0 +1,14 @@
+[Unit]
+Description=Sound Master Background Audio Daemon
+Documentation=https://github.com/milk4-org/sound-master
+After=pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sound-masterd --backend pipewire
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

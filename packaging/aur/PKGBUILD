@@ -1,0 +1,30 @@
+# Maintainer: milk4-org <https://github.com/milk4-org/sound-master>
+pkgname=sound-master-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native Rust PipeWire virtual audio mixer, parametric EQ, and DeepFilterNet3 AI denoiser"
+arch=('x86_64')
+url="https://github.com/milk4-org/sound-master"
+license=('MIT')
+depends=('pipewire' 'wireplumber' 'libxkbcommon' 'wayland')
+provides=('sound-master')
+conflicts=('sound-master')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/releases/download/v${pkgver}/sound-master-v${pkgver}-x86_64-linux.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "${srcdir}/sound-master-v${pkgver}-x86_64-linux"
+
+    install -Dm755 bin/sound-masterd "${pkgdir}/usr/bin/sound-masterd"
+    install -Dm755 bin/sound-master-ui "${pkgdir}/usr/bin/sound-master-ui"
+    install -Dm755 bin/sound-master-ctl "${pkgdir}/usr/bin/sound-master-ctl"
+
+    install -Dm644 packaging/sound-masterd.service "${pkgdir}/usr/lib/systemd/user/sound-masterd.service"
+    install -Dm644 packaging/sound-master.desktop "${pkgdir}/usr/share/applications/sound-master.desktop"
+    install -Dm644 packaging/io.github.milk4_org.sound_master.metainfo.xml \
+        "${pkgdir}/usr/share/metainfo/io.github.milk4_org.sound_master.metainfo.xml"
+    install -Dm644 packaging/icons/sound-master.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/sound-master.svg"
+    install -Dm644 packaging/icons/sound-master-muted.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/sound-master-muted.svg"
+}

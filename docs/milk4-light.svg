@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none">
+  <g transform="translate(4, 5)">
+    <path d="M4 8h18l-2 22H6L4 8Z" stroke="#101218" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M6 18c4-5 10 5 14 0M8 4h10M10 1h6" stroke="#101218" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="13" cy="24" r="1.4" fill="#101218"/>
+  </g>
+  <circle cx="45" cy="12" r="2.6" fill="#101218"/>
+  <rect x="53" y="11" width="34" height="2" rx="1" fill="#101218"/>
+  <rect x="93" y="11" width="34" height="2" rx="1" fill="#C4CCD8"/>
+  <text x="42" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" letter-spacing="-0.5">
+    <tspan font-weight="600" fill="#101218">milk4</tspan><tspan font-weight="400" fill="#5A6475">.org</tspan>
+  </text>
+</svg>

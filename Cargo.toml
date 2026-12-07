@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/dsp",
+    "crates/ipc",
+    "crates/backend-mock",
+    "crates/backend-pipewire",
+    "crates/daemon",
+    "crates/cli",
+    "crates/ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["sound-master contributors"]
+
+[workspace.dependencies]
+async-trait = "0.1"
+clap = { version = "4.5", features = ["derive"] }
+dfn3_rs = "0.1.2"
+directories = "6.0"
+iced = { version = "0.14", features = ["tokio", "canvas", "svg"] }
+ksni = "0.3"
+pipewire = { version = "0.10", features = ["v0_3_49"] }
+realfft = "3.4"
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+ringbuf = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.44", features = ["full"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+
+sound-master-core = { path = "crates/core" }
+sound-master-dsp = { path = "crates/dsp" }
+sound-master-ipc = { path = "crates/ipc" }
+sound-master-backend-mock = { path = "crates/backend-mock" }
+sound-master-backend-pipewire = { path = "crates/backend-pipewire" }

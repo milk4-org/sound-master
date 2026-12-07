@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.milk4_org.sound_master</id>
+  <name>Sound Master</name>
+  <summary>Virtual audio mixer, parametric EQ, and DeepFilterNet3 AI noise suppression for Linux</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.milk4_org">
+    <name>milk4-org</name>
+  </developer>
+  <description>
+    <p>
+      Sound Master is a native Rust virtual audio mixer inspired by SteelSeries Sonar, built on PipeWire.
+      Route applications to independent virtual channels (Game, Chat, Media, Aux, Mic, or custom channels),
+      sculpt audio with a draggable 10-band parametric EQ and AutoEQ presets, and clean up microphone noise
+      in real time with embedded DeepFilterNet3 AI noise suppression.
+    </p>
+  </description>
+  <launchable type="desktop-id">sound-master.desktop</launchable>
+  <url type="homepage">https://github.com/milk4-org/sound-master</url>
+  <url type="bugtracker">https://github.com/milk4-org/sound-master/issues</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Mixer</category>
+  </categories>
+</component>

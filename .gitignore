@@ -1,0 +1,18 @@
+/target
+**/*.rs.bk
+*.pdb
+.DS_Store
+
+# Local packaging & release artifacts
+/*.deb
+/*.tar.gz
+/deb-root
+/SHA256SUMS.txt
+/sound-master-v*-linux/
+
+# Editor / environment files
+.vscode/
+.idea/
+*.swp
+*.swo
+.env

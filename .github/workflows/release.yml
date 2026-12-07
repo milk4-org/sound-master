@@ -1,0 +1,122 @@
+name: Release Linux Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PipeWire & GUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libpipewire-0.3-dev \
+            libspa-0.2-dev \
+            libclang-dev \
+            pkg-config \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxrandr-dev \
+            libdbus-1-dev \
+            rpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify tests & clippy
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+
+      - name: Build release binaries
+        run: cargo build --release --workspace
+
+      - name: Package .tar.gz, .deb, and AUR PKGBUILD
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "main" ]; then
+            VERSION="0.1.0"
+          fi
+          STAGE="sound-master-v${VERSION}-x86_64-linux"
+          mkdir -p "${STAGE}/bin" "${STAGE}/packaging/icons"
+
+          cp target/release/sound-masterd "${STAGE}/bin/"
+          cp target/release/sound-master-ui "${STAGE}/bin/"
+          cp target/release/sound-master-ctl "${STAGE}/bin/"
+          cp packaging/sound-masterd.service "${STAGE}/packaging/"
+          cp packaging/sound-master.desktop "${STAGE}/packaging/"
+          cp packaging/io.github.milk4_org.sound_master.metainfo.xml "${STAGE}/packaging/"
+          cp packaging/icons/sound-master.svg "${STAGE}/packaging/icons/"
+          cp packaging/icons/sound-master-muted.svg "${STAGE}/packaging/icons/"
+          cp packaging/install.sh "${STAGE}/packaging/"
+
+          tar -czf "${STAGE}.tar.gz" "${STAGE}"
+          SHA256=$(sha256sum "${STAGE}.tar.gz" | awk '{print $1}')
+
+          # Update PKGBUILD for AUR
+          sed -e "s/^pkgver=.*/pkgver=${VERSION}/" \
+              -e "s/^sha256sums=.*/sha256sums=('${SHA256}')/" \
+              packaging/aur/PKGBUILD > PKGBUILD
+
+          # Build .deb package
+          DEB_ROOT="deb-root"
+          mkdir -p "${DEB_ROOT}/DEBIAN" \
+                   "${DEB_ROOT}/usr/bin" \
+                   "${DEB_ROOT}/usr/lib/systemd/user" \
+                   "${DEB_ROOT}/usr/share/applications" \
+                   "${DEB_ROOT}/usr/share/metainfo" \
+                   "${DEB_ROOT}/usr/share/icons/hicolor/scalable/apps"
+
+          install -m755 target/release/sound-masterd "${DEB_ROOT}/usr/bin/"
+          install -m755 target/release/sound-master-ui "${DEB_ROOT}/usr/bin/"
+          install -m755 target/release/sound-master-ctl "${DEB_ROOT}/usr/bin/"
+          install -m644 packaging/sound-masterd.service "${DEB_ROOT}/usr/lib/systemd/user/"
+          install -m644 packaging/sound-master.desktop "${DEB_ROOT}/usr/share/applications/"
+          install -m644 packaging/io.github.milk4_org.sound_master.metainfo.xml "${DEB_ROOT}/usr/share/metainfo/"
+          install -m644 packaging/icons/sound-master.svg "${DEB_ROOT}/usr/share/icons/hicolor/scalable/apps/"
+          install -m644 packaging/icons/sound-master-muted.svg "${DEB_ROOT}/usr/share/icons/hicolor/scalable/apps/"
+
+          cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
+          Package: sound-master
+          Version: ${VERSION}
+          Section: sound
+          Priority: optional
+          Architecture: amd64
+          Depends: libpipewire-0.3-0, wireplumber
+          Maintainer: milk4-org <https://github.com/milk4-org/sound-master>
+          Description: Native Rust PipeWire virtual audio mixer, parametric EQ, and DeepFilterNet3 AI denoiser
+          EOF
+
+          dpkg-deb --build "${DEB_ROOT}" "sound-master_${VERSION}_amd64.deb"
+          sha256sum "${STAGE}.tar.gz" "sound-master_${VERSION}_amd64.deb" > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            sound-master-*.tar.gz
+            sound-master_*.deb
+            PKGBUILD
+            SHA256SUMS.txt
