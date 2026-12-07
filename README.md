@@ -39,7 +39,7 @@ Requires Rust, `libpipewire-0.3`, and `clang`:
 ```bash
 git clone https://github.com/milk4-org/sound-master.git
 cd sound-master
-chmod +x packaging/install.sh && ./packaging/install.sh
+./packaging/install.sh
 ```
 
 ---
